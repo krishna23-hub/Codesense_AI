@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Krishn BETA — Explain, Debug, Improve</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/style.css?v=3" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <span>&lt;/&gt;</span>
+        </div>
+        <div>
+          <h1>Krishn BETA</h1>
+          <p class="subtitle">Explain • Debug • Improve Your Code</p>
+        </div>
+      </div>
+      <nav class="header-meta">
+        <span class="status-pill" id="apiStatus">Ready</span>
+      </nav>
+    </header>
+
+    <main class="workspace">
+      <section class="panel editor-panel">
+        <div class="panel-header">
+          <h2>Source</h2>
+          <span class="counter" id="charCounter">0 / 15000</span>
+        </div>
+
+        <label class="field-label" for="language">Programming language</label>
+        <select id="language">
+          <option value="Python">Python</option>
+          <option value="C">C</option>
+          <option value="C++">C++</option>
+          <option value="Java">Java</option>
+          <option value="JavaScript">JavaScript</option>
+        </select>
+
+        <label class="field-label" for="codeInput">Code editor</label>
+        <textarea
+          id="codeInput"
+          spellcheck="false"
+          placeholder="Paste your code here..."
+        ></textarea>
+
+        <label class="toggle">
+          <input type="checkbox" id="beginnerMode" />
+          <span>Explain like a beginner</span>
+        </label>
+
+        <div class="actions">
+          <button type="button" class="btn primary" id="analyzeBtn">Analyze Code</button>
+          <button type="button" class="btn" id="exampleBtn">Example</button>
+          <button type="button" class="btn" id="clearBtn">Clear</button>
+        </div>
+      </section>
+
+      <section class="panel results-panel">
+        <div class="panel-header">
+          <h2>Analysis</h2>
+          <div class="result-actions" id="resultToolbar" hidden>
+            <button type="button" class="btn tiny" id="copyExplanationBtn">Copy explanation</button>
+            <button type="button" class="btn tiny" id="downloadBtn">Download .txt</button>
+            <button type="button" class="btn tiny" id="clearAnalysisBtn">Clear analysis</button>
+          </div>
+        </div>
+
+        <p class="empty-state" id="emptyState">
+          Paste code on the left and click <strong>Analyze Code</strong> to generate
+          an explanation, bug report, and quality review.
+        </p>
+
+        <div class="loading-state" id="loadingState" hidden>
+          <div class="spinner" aria-hidden="true"></div>
+          <p>Analyzing your code...</p>
+        </div>
+
+        <div class="error-banner" id="errorBanner" hidden></div>
+
+        <div id="results" hidden>
+          <div class="tabs" role="tablist">
+            <button class="tab active" data-tab="overview">Overview</button>
+            <button class="tab" data-tab="explanation">Explanation</button>
+            <button class="tab" data-tab="bugs">Bugs &amp; Errors</button>
+            <button class="tab" data-tab="fixed">Fixed Code</button>
+            <button class="tab" data-tab="changes">Changes Made</button>
+            <button class="tab" data-tab="complexity">Complexity</button>
+            <button class="tab" data-tab="improvements">Improvements</button>
+          </div>
+
+          <article class="card tab-panel" id="panel-overview">
+            <div class="score-row">
+              <div>
+                <h3>Code quality</h3>
+                <p class="muted" id="scoreLabel">Quality score</p>
+              </div>
+              <div class="score-wrap">
+                <div class="score-ring" id="scoreRing">
+                  <span id="scoreValue">0</span>
+                </div>
+              </div>
+            </div>
+            <div class="progress" aria-hidden="true">
+              <div class="progress-bar" id="scoreBar"></div>
+            </div>
+            <h3>What the code does</h3>
+            <p id="overviewSummary"></p>
+            <h3>Main concepts</h3>
+            <ul class="chips" id="conceptList"></ul>
+          </article>
+
+          <article class="card tab-panel" id="panel-explanation" hidden>
+            <h3>Simple explanation</h3>
+            <p id="simpleExplanation"></p>
+            <h3>Line-by-line</h3>
+            <div class="line-list" id="lineByLine"></div>
+          </article>
+
+          <article class="card tab-panel" id="panel-bugs" hidden>
+            <div id="bugsContainer"></div>
+          </article>
+
+          <article class="card tab-panel" id="panel-fixed" hidden>
+            <div class="code-toolbar">
+              <h3>Corrected code</h3>
+              <button type="button" class="btn tiny" id="copyCodeBtn">Copy Code</button>
+            </div>
+            <pre><code id="fixedCode"></code></pre>
+          </article>
+
+          <article class="card tab-panel" id="panel-changes" hidden>
+            <h3>What changed</h3>
+            <p id="changesText" class="preserve"></p>
+          </article>
+
+          <article class="card tab-panel" id="panel-complexity" hidden>
+            <div class="complexity-grid">
+              <div>
+                <span class="muted">Time complexity</span>
+                <p class="big-metric" id="timeComplexity"></p>
+              </div>
+              <div>
+                <span class="muted">Space complexity</span>
+                <p class="big-metric" id="spaceComplexity"></p>
+              </div>
+            </div>
+            <p id="complexityNote"></p>
+          </article>
+
+          <article class="card tab-panel" id="panel-improvements" hidden>
+            <div id="improvementsContainer"></div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      Code is reviewed by Gemini. User code is never executed on the server.
+    </footer>
+    <script src="/static/script.js?v=3"></script>
+  </body>
+</html>
